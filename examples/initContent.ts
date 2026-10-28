@@ -76,7 +76,7 @@ export const DEMO_CONTENT = {
             {
               type: 'link',
               attrs: {
-                href: 'https://www.shoply.cn/',
+                href: 'https://shopark.ai/',
                 target: '_blank',
                 rel: 'noopener noreferrer nofollow',
                 class: 'link',
