@@ -422,7 +422,7 @@ const menubarMenus = ref<MenuGroup[]>([
         icon: 'Iframe',
         disabled: () => !props.editor.isEditable,
         action: e => {
-          props.editor.chain().focus().setIframe({ src: '', service: '' }).run()
+          props.editor.chain().focus().setIframe({ src: '', service: 'iframe' }).run()
         },
         requiredExtensions: ['iframes'],
       },

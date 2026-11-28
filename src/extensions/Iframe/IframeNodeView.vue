@@ -16,17 +16,19 @@ const src = computed({
     props.updateAttributes({ src: value })
   },
 })
+const resolvedService = computed(() => props.node.attrs.service || 'iframe')
+
 function handleConfirm() {
-  let result = getServiceSrc(props.node.attrs.service, originalLink.value)
+  const result = getServiceSrc(resolvedService.value, originalLink.value.trim())
   // 校验链接合法
   if (result.validLink && result.validId) {
     src.value = result.src
   }
 }
 function handleExmaple() {
-  const url = getExampleUrl(props.node.attrs.service)
+  const url = getExampleUrl(resolvedService.value)
   if (url) {
-    let result = getServiceSrc(props.node.attrs.service, url)
+    const result = getServiceSrc(resolvedService.value, url)
     src.value = result.src
   }
 }
@@ -40,8 +42,8 @@ onMounted(() => {
     <div class="flex flex-row relative items-center" v-if="!src">
       <Input v-model:model-value="originalLink" type="url" class="h-12 pr-40" autofocus placeholder="输入链接"> </Input>
       <div class="flex gap-2 absolute right-1 w-36">
-        <Button @click="handleExmaple" variant="outline">示例</Button>
-        <Button type="primary" @click="handleConfirm">确认</Button>
+        <Button type="button" @click="handleExmaple" variant="outline">示例</Button>
+        <Button type="button" @click="handleConfirm">确认</Button>
       </div>
     </div>
     <iframe v-if="src" :src="src" frameborder="0" allowfullscreen="true"></iframe>

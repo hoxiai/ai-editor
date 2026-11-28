@@ -92,10 +92,10 @@ export const EmbedServiceLink = {
     linkRule: ['openstreetmap.org\\/\\#map=\\d+\\/([\\d\\.-]+)\\/([\\d\\.-]+)'],
   },
   iframe: {
-    example: 'https://www.youtube.com/watch?v=I4sMhHbHYXM',
-    src: 'https://www.youtube.com/watch?v=I4sMhHbHYXM',
+    example: 'https://www.youtube.com/embed/I4sMhHbHYXM',
+    src: 'https://www.youtube.com/embed/I4sMhHbHYXM',
     srcPrefix: '',
-    linkRule: ['.+'],
+    linkRule: ['^https?:\\/\\/.+'],
   },
 }
 

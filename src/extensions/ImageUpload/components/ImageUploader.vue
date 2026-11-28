@@ -21,19 +21,20 @@ const isPopoverOpen = ref(true)
 
 function handleFile(event) {
   const files = event?.target?.files
-  if (!props.editor || props.editor.isDestroyed || files.length === 0) return
+  if (!props.editor || props.editor.isDestroyed || !files || files.length === 0) return
   const file = files[0]
   const uploadOptions = props.editor.extensionManager.extensions.find(
     extension => extension.name === 'imageUpload'
   )?.options
+  if (typeof uploadOptions?.upload !== 'function') return
 
+  const pos = props.getPos()
+  props.deleteNode()
   const uploadFn = createImageUpload({
-    validateFn: file => {
-      return true
-    },
+    validateFn: () => true,
     onUpload: uploadOptions.upload,
   })
-  const result: Promise<any> | void = uploadFn([file], props.editor.view, props.getPos())
+  const result: Promise<any> | void = uploadFn([file], props.editor.view, pos)
   if (result !== undefined && typeof (result as Promise<any>).then === 'function') {
     ;(result as Promise<any>).then(() => {
       isPopoverOpen.value = false
@@ -43,11 +44,15 @@ function handleFile(event) {
   }
 }
 function handleLink() {
+  const src = link.value.trim()
+  if (!src) return
+  const pos = props.getPos()
+  const nodeSize = props.node?.nodeSize ?? 1
   props.editor
     .chain()
-    .setImage({ src: link.value })
-    .deleteRange({ from: props.getPos(), to: props.getPos() })
     .focus()
+    .deleteRange({ from: pos, to: pos + nodeSize })
+    .setImage({ src })
     .run()
   isPopoverOpen.value = false
 }

@@ -229,7 +229,6 @@ defineExpose({ editor })
 <template>
   <div v-if="editor" class="ai-editor" :class="editorClass">
     <Preview v-if="hasExtension(editor, 'preview')" :editor="editor" />
-    <SpecialCharacter v-if="hasExtension(editor, 'specialCharacter')" :editor="editor" />
     <SourceCode v-if="hasExtension(editor, 'sourceCode')" :editor="editor" />
     <MarkdownMode v-if="hasExtension(editor, 'markdownMode')" :editor="editor" />
     <Printer v-if="hasExtension(editor, 'printer')" :editor="editor" />

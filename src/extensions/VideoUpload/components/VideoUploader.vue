@@ -20,31 +20,46 @@ const isPopoverOpen = ref(true)
 const { t } = useLocale()
 
 function handleFile(event) {
-  loading.value = true
   const files = event?.target?.files
   if (!props.editor || props.editor.isDestroyed || !files || files.length === 0) return
   const file = files[0]
   const uploadOptions = props.editor.extensionManager.extensions.find(
     extension => extension.name === 'videoUpload'
   )?.options
-  uploadOptions?.upload(file).then(res => {
-    props.editor
-      .chain()
-      .setVideo({ src: res, width: '100%' })
-      .deleteRange({ from: props.getPos(), to: props.getPos() })
-      .run()
-    loading.value = false
-    isPopoverOpen.value = false // 上传成功后关闭弹窗
-  })
+  if (typeof uploadOptions?.upload !== 'function') return
+
+  loading.value = true
+  Promise.resolve(uploadOptions.upload(file))
+    .then(res => {
+      if (!res || props.editor.isDestroyed) return
+      const pos = props.getPos()
+      const nodeSize = props.node?.nodeSize ?? 1
+      props.editor
+        .chain()
+        .focus()
+        .deleteRange({ from: pos, to: pos + nodeSize })
+        .setVideo({ src: res, width: '100%' })
+        .run()
+      isPopoverOpen.value = false // 上传成功后关闭弹窗
+    })
+    .catch(() => {})
+    .finally(() => {
+      loading.value = false
+    })
 }
 function handleLink() {
+  const src = link.value.trim()
+  if (!src) return
+  const pos = props.getPos()
+  const nodeSize = props.node?.nodeSize ?? 1
   props.editor
     .chain()
+    .focus()
+    .deleteRange({ from: pos, to: pos + nodeSize })
     .setVideo({
-      src: link.value,
+      src,
       width: '100%',
     })
-    .deleteRange({ from: props.getPos(), to: props.getPos() })
     .run()
   isPopoverOpen.value = false
 }

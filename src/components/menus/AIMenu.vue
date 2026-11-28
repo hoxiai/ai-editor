@@ -99,6 +99,7 @@ async function handleGenerate() {
     const selectionText = getSelectionText(props.editor)
 
     if (!selectionText.trim()) {
+      status.value = 'init'
       toast({
         title: t.value('editor.AI.error'),
         description: t.value('editor.AI.noSelection'),
@@ -154,6 +155,11 @@ const tippyOptions = reactive<Partial<TippyProps>>({
 const shouldShow: any = computed(() => {
   return store?.state.AIMenu
 })
+
+function handleStop() {
+  stopGeneration()
+  handleClose()
+}
 
 function handleClose() {
   prompt.value = ''
@@ -264,7 +270,7 @@ watch(
 const shortcutMenus = computed<ShortcutItem[]>(() => {
   const options = props.editor?.extensionManager.extensions.find(e => e.name === 'AI')?.options
   const shortcuts: ShortcutItem[] = options?.shortcuts || []
-  const hideShortcutDefault: boolean = props.hideShortcutDefault || options?.hideShortcutDefault || false
+  const hideShortcutDefault: boolean = options?.hideShortcutDefault || false
   let mergedShortcuts = [] as ShortcutItem[]
   if (hideShortcutDefault) {
     mergedShortcuts = shortcuts || []
@@ -324,7 +330,7 @@ const inputPaddingClass = computed(() => (selectedLabel.value ? 'pl-24' : 'pl-10
           </div>
         </div>
         <form
-          @submit="handleGenerate"
+          @submit.prevent="handleGenerate"
           class="relative w-full items-center flex bg-background mt-3 rounded-md shadow-sm"
         >
           <div
@@ -366,17 +372,18 @@ const inputPaddingClass = computed(() => (selectedLabel.value ? 'pl-24' : 'pl-10
             </span>
           </div>
           <Button
+            type="button"
             variant="secondary"
             class="absolute end-0 inset-y-0 flex items-center justify-center px-2 h-[32px] m-2"
             v-if="status === 'generating'"
-            @click="handleClose"
+            @click="handleStop"
           >
             {{ t('editor.AI.stop') }}
           </Button>
           <Button
+            type="submit"
             :disabled="!prompt"
             v-else
-            @click="handleGenerate"
             class="absolute end-0 inset-y-0 flex items-center justify-center px-2 w-[32px] h-[32px] m-2 rounded-full"
           >
             <Icon name="ArrowUp" class="w-5 h-5 font-bold" />

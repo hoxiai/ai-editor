@@ -144,7 +144,7 @@ export function renderGroups(editor: Editor) {
           iconName: 'ImageUp',
           description: 'Insert a image',
           aliases: ['image', 'tp', 'tupian'],
-          shouldBeHidden: editor => !hasExtension(editor, 'image') || editor.isActive('columns'),
+          shouldBeHidden: editor => !hasExtension(editor, 'image') || !hasExtension(editor, 'imageUpload') || editor.isActive('columns'),
           action: ({ editor, range }) => {
             editor.chain().focus().deleteRange(range).setImageUpload().run()
           },
@@ -166,7 +166,7 @@ export function renderGroups(editor: Editor) {
           iconName: 'Video',
           description: 'Insert a video',
           aliases: ['video', 'sp', 'shipin'],
-          shouldBeHidden: editor => !hasExtension(editor, 'video') || editor.isActive('columns'),
+          shouldBeHidden: editor => !hasExtension(editor, 'video') || !hasExtension(editor, 'videoUpload') || editor.isActive('columns'),
           action: ({ editor, range }) => {
             editor.chain().focus().deleteRange(range).setVideoUpload().run()
           },
